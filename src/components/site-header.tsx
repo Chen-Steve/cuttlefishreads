@@ -184,15 +184,15 @@ export function SiteHeader({
           href="/"
           prefetch={false}
           aria-label={`${SITE.name} home`}
-          className="relative z-0 inline-flex h-9 shrink-0 items-center overflow-hidden rounded-lg outline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-accent sm:overflow-visible"
+          className="relative z-0 inline-flex shrink-0 items-center rounded-lg outline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <span className="site-header-logo relative flex h-9 w-12 shrink-0 items-center overflow-hidden sm:overflow-visible">
+          <span className="site-header-logo relative block h-[2.754rem] w-[6.024375rem] shrink-0">
             <Image
               src="/cuttle-logo.webp"
               alt=""
               width={24}
               height={24}
-              className="pointer-events-none absolute top-1/2 left-0 h-9 w-auto -translate-y-1/2 object-contain sm:h-32"
+              className="pointer-events-none absolute top-1/2 left-0 h-[2.754rem] w-auto -translate-y-1/2 object-contain sm:h-32"
               priority
               aria-hidden
             />
