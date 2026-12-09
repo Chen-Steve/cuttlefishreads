@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import cuttleLogo from "../../public/cuttle-logo.webp";
 import { SiteHeader } from "@/components/site-header";
 import { SITE } from "@/lib/constants";
 import { getSessionProfile } from "@/lib/session-profile";
@@ -38,7 +37,7 @@ export function SiteHeaderFallback() {
         >
           <span className="relative flex h-9 w-12 shrink-0 items-center overflow-hidden sm:overflow-visible">
             <Image
-              src={cuttleLogo}
+              src="/cuttle-logo.webp"
               alt=""
               width={24}
               height={24}

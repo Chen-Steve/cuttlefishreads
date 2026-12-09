@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Feather } from "lucide-react";
-import cuttleLogo from "../../public/cuttle-logo.webp";
 import { DiscordIcon } from "@/components/discord-icon";
 import { SITE } from "@/lib/constants";
 
@@ -40,7 +39,7 @@ export async function SiteFooter() {
             >
               <span className="relative flex h-9 w-12 shrink-0 items-center overflow-visible">
                 <Image
-                  src={cuttleLogo}
+                  src="/cuttle-logo.webp"
                   alt=""
                   width={24}
                   height={24}
