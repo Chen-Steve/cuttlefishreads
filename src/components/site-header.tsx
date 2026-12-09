@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, LogIn, Library, Search, ShoppingBag } from "lucide-react";
 
 import { AccountDropdown } from "@/components/account-dropdown";
+import { ChristmasToggle } from "@/components/christmas-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useImmersiveHidesSiteHeader } from "@/hooks/use-immersive-hides-site-header";
 import { SITE } from "@/lib/constants";
@@ -174,7 +175,10 @@ export function SiteHeader({
   }
 
   return (
-    <header className="overflow-visible border-b border-border bg-background">
+    <header
+      data-site-chrome="header"
+      className="overflow-visible border-b border-border bg-background"
+    >
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 overflow-visible px-4 sm:gap-6 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -182,7 +186,7 @@ export function SiteHeader({
           aria-label={`${SITE.name} home`}
           className="relative z-0 inline-flex h-9 shrink-0 items-center overflow-hidden rounded-lg outline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-accent sm:overflow-visible"
         >
-          <span className="relative flex h-9 w-12 shrink-0 items-center overflow-hidden sm:overflow-visible">
+          <span className="site-header-logo relative flex h-9 w-12 shrink-0 items-center overflow-hidden sm:overflow-visible">
             <Image
               src="/cuttle-logo.webp"
               alt=""
@@ -194,7 +198,10 @@ export function SiteHeader({
             />
           </span>
           <span className="ml-2 hidden items-center sm:flex">
-            <span className="text-lg font-semibold leading-none tracking-tight text-foreground md:text-xl">
+            <span
+              data-site-wordmark
+              className="text-lg font-semibold leading-none tracking-tight text-foreground md:text-xl"
+            >
               {SITE.name}
             </span>
           </span>
@@ -258,6 +265,7 @@ export function SiteHeader({
             );
           })}
 
+          <ChristmasToggle />
           <ThemeToggle />
 
           {isAuthenticated ? (

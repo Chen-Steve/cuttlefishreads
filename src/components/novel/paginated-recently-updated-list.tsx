@@ -177,7 +177,7 @@ export function PaginatedRecentlyUpdatedList({
     ) : null;
 
   return (
-    <section className={className}>
+    <section className={cn(className, "home-recent")}>
       {open ? (
         <div id={panelId}>
           <RecentlyUpdatedList

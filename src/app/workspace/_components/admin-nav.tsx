@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Home } from "lucide-react";
 
+import { ChristmasToggle } from "@/components/christmas-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { WORKSPACE_BASE, WORKSPACE_LABELS } from "@/lib/workspace";
@@ -108,7 +109,7 @@ export function AdminNav({ isMasterAdmin }: { isMasterAdmin: boolean }) {
   }
 
   return (
-    <nav className="border-b border-border bg-surface">
+    <nav data-site-chrome="bar" className="border-b border-border bg-surface">
       <div className="relative mx-auto flex w-full max-w-6xl items-stretch px-4 sm:px-6 lg:px-8">
         <div className="relative min-w-0 flex-1">
           <ScrollArrow
@@ -161,6 +162,7 @@ export function AdminNav({ isMasterAdmin }: { isMasterAdmin: boolean }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1 pl-2">
+          <ChristmasToggle />
           <ThemeToggle />
         </div>
       </div>

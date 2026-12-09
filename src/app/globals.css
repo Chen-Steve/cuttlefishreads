@@ -94,3 +94,412 @@ body {
   display: block;
   width: 100%;
 }
+
+/* Seasonal colors follow the reader's light or dark preference. */
+html[data-christmas] {
+  --background: #f7f3e9;
+  --surface: #fffcf4;
+  --foreground: #293a32;
+  --muted: #596158;
+  --border: #d3d2c1;
+  --accent: #8b3440;
+  --accent-hover: #702332;
+  --accent-foreground: #fffaf0;
+  --pine: #294d3d;
+  --holiday-rule: #879682;
+}
+
+html[data-christmas].dark {
+  --background: #18221e;
+  --surface: #222e27;
+  --foreground: #efeadd;
+  --muted: #b6bcb0;
+  --border: #3f5046;
+  --accent: #e6a79f;
+  --accent-hover: #f4c1b7;
+  --accent-foreground: #302021;
+  --pine: #c5d4bd;
+  --holiday-rule: #667d69;
+}
+
+html[data-christmas] [data-site-chrome="header"],
+html[data-christmas] [data-site-chrome="bar"] {
+  background-color: var(--surface);
+  border-color: var(--holiday-rule);
+}
+
+html[data-christmas] [data-site-wordmark] {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+html[data-christmas] [data-site-chrome="footer"] {
+  --surface: #233c31;
+  --foreground: #f4efdf;
+  --muted: #c3cdbf;
+  --border: #536959;
+  --accent: #f0c0ac;
+  --pine: var(--foreground);
+  background-color: var(--surface);
+  border-top: 3px double var(--holiday-rule);
+}
+
+html[data-christmas] .site-header-logo {
+  background: url("./holiday-books.webp") center / contain no-repeat;
+}
+
+html[data-christmas] .site-header-logo img {
+  visibility: hidden;
+}
+
+html[data-christmas] .christmas-toggle {
+  isolation: isolate;
+  color: #fff7e5;
+}
+
+html[data-christmas] .christmas-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0.28rem -0.12rem;
+  background: #873643;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+}
+
+html[data-christmas] .christmas-toggle:hover::before {
+  background: #70303a;
+}
+
+html[data-christmas] body {
+  isolation: isolate;
+  --snow-flake: #a7bbb6;
+}
+
+html[data-christmas].dark body {
+  --snow-flake: #dce9e3;
+}
+
+html[data-christmas] body::before {
+  content: "";
+  position: fixed;
+  inset: -192px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 14% 22%, var(--snow-flake) 1px, transparent 2px),
+    radial-gradient(circle at 58% 68%, var(--snow-flake) 1.6px, transparent 2.5px),
+    radial-gradient(circle at 82% 41%, var(--snow-flake) 0.8px, transparent 1.5px);
+  background-size: 231px 192px, 317px 192px, 193px 96px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-christmas] body::before {
+    animation: snow-fall 9s linear infinite;
+  }
+}
+
+@keyframes snow-fall {
+  50% { transform: translate(4px, 96px); }
+  to { transform: translateY(192px); }
+}
+
+html[data-christmas] .home-catalog section,
+html[data-christmas] [data-site-chrome="footer"] {
+  position: relative;
+}
+
+html[data-christmas] .home-catalog section::before,
+html[data-christmas] .home-catalog section::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+/* Corner cap. Each section gets a different silhouette and height. */
+html[data-christmas] .home-catalog section::before {
+  top: -6px;
+  left: 0.55rem;
+  width: clamp(4.4rem, 10vw, 8rem);
+  height: 8px;
+  background-image: url("./snow-cap.svg");
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 2)::before {
+  top: -7px;
+  left: 1rem;
+  width: clamp(4rem, 9vw, 6.5rem);
+  height: 9px;
+  background-image: url("./snow-cap-b.svg");
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 3)::before {
+  top: -4px;
+  left: 0.3rem;
+  width: clamp(5rem, 11vw, 9rem);
+  height: 6px;
+  background-image: url("./snow-cap-c.svg");
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 4)::before {
+  top: -7px;
+  left: 0.8rem;
+  width: clamp(3.8rem, 8vw, 6rem);
+  height: 9px;
+  background-image: url("./snow-cap-d.svg");
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 5)::before {
+  top: -6px;
+  left: 1.25rem;
+  width: clamp(4.8rem, 10vw, 8.2rem);
+  height: 8px;
+  background-image: url("./snow-cap-c.svg");
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n)::before {
+  top: -5px;
+  left: 0.45rem;
+  width: clamp(4.2rem, 9vw, 7.2rem);
+  height: 7px;
+  background-image: url("./snow-cap-b.svg");
+}
+
+/* Extra drifts along the middle of the top rule (the line under the tabs). */
+html[data-christmas] .home-catalog section::after {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(2.25rem - 2px);
+  background-image:
+    url("./snow-cap-b.svg"),
+    url("./snow-cap-c.svg"),
+    url("./snow-cap-d.svg"),
+    url("./snow-cap.svg");
+  background-position:
+    30% bottom,
+    46% bottom,
+    62% bottom,
+    77% bottom;
+  background-size:
+    clamp(3.6rem, 8vw, 5.6rem) 11px,
+    clamp(5.2rem, 11vw, 8.5rem) 8px,
+    clamp(4.2rem, 9vw, 7rem) 7px,
+    clamp(4.8rem, 10vw, 7.8rem) 9px;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 2)::after {
+  background-image:
+    url("./snow-cap-d.svg"),
+    url("./snow-cap.svg"),
+    url("./snow-cap-b.svg"),
+    url("./snow-cap-c.svg");
+  background-position:
+    28% bottom,
+    43% bottom,
+    59% bottom,
+    75% bottom;
+  background-size:
+    clamp(5rem, 11vw, 8.4rem) 7px,
+    clamp(3.6rem, 8vw, 5.6rem) 10px,
+    clamp(4rem, 9vw, 6.4rem) 11px,
+    clamp(5.4rem, 11vw, 9rem) 8px;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 3)::after {
+  background-image:
+    url("./snow-cap.svg"),
+    url("./snow-cap-d.svg"),
+    url("./snow-cap-c.svg"),
+    url("./snow-cap-b.svg");
+  background-position:
+    32% bottom,
+    48% bottom,
+    64% bottom,
+    79% bottom;
+  background-size:
+    clamp(4.6rem, 10vw, 7.6rem) 9px,
+    clamp(6rem, 13vw, 10rem) 7px,
+    clamp(3.8rem, 8vw, 6rem) 10px,
+    clamp(3.4rem, 7vw, 5.2rem) 11px;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 4)::after {
+  background-image:
+    url("./snow-cap-c.svg"),
+    url("./snow-cap-b.svg"),
+    url("./snow-cap.svg"),
+    url("./snow-cap-d.svg");
+  background-position:
+    27% bottom,
+    44% bottom,
+    60% bottom,
+    76% bottom;
+  background-size:
+    clamp(4.8rem, 10vw, 8rem) 10px,
+    clamp(3.4rem, 7vw, 5rem) 11px,
+    clamp(5.4rem, 11vw, 9rem) 7px,
+    clamp(4rem, 9vw, 6.6rem) 8px;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n + 5)::after {
+  background-image:
+    url("./snow-cap-b.svg"),
+    url("./snow-cap.svg"),
+    url("./snow-cap-d.svg"),
+    url("./snow-cap-c.svg");
+  background-position:
+    31% bottom,
+    47% bottom,
+    63% bottom,
+    80% bottom;
+  background-size:
+    clamp(3.8rem, 8vw, 6rem) 11px,
+    clamp(5rem, 11vw, 8rem) 8px,
+    clamp(4.2rem, 9vw, 6.8rem) 9px,
+    clamp(5.2rem, 11vw, 8.6rem) 7px;
+}
+
+html[data-christmas] .home-catalog section:nth-of-type(6n)::after {
+  background-image:
+    url("./snow-cap-d.svg"),
+    url("./snow-cap-c.svg"),
+    url("./snow-cap-b.svg"),
+    url("./snow-cap.svg");
+  background-position:
+    29% bottom,
+    45% bottom,
+    61% bottom,
+    74% bottom;
+  background-size:
+    clamp(5.2rem, 11vw, 8.6rem) 7px,
+    clamp(4rem, 9vw, 6.6rem) 10px,
+    clamp(3.4rem, 7vw, 5.2rem) 11px,
+    clamp(4.8rem, 10vw, 7.8rem) 8px;
+}
+
+html[data-christmas] .home-catalog section[data-state]::before {
+  top: -6px;
+  left: 0.7rem;
+  width: clamp(4.4rem, 9vw, 7rem);
+  height: 8px;
+  background-image: url("./snow-cap-d.svg");
+}
+
+html[data-christmas] .home-catalog section[data-state]::after {
+  background-image:
+    url("./snow-cap.svg"),
+    url("./snow-cap-b.svg"),
+    url("./snow-cap-c.svg"),
+    url("./snow-cap-d.svg");
+  background-position:
+    34% bottom,
+    49% bottom,
+    65% bottom,
+    81% bottom;
+  background-size:
+    clamp(5rem, 10vw, 8rem) 7px,
+    clamp(3.6rem, 8vw, 5.6rem) 11px,
+    clamp(5.4rem, 11vw, 9rem) 8px,
+    clamp(4rem, 9vw, 6.4rem) 10px;
+}
+
+html[data-christmas] .home-catalog section[aria-label="Quick links"]::after {
+  top: auto;
+  bottom: calc(100% + 2px);
+  height: 18px;
+  background-position:
+    16% bottom,
+    34% bottom,
+    66% bottom,
+    84% bottom;
+}
+
+html[data-christmas] .home-catalog section.home-recent::after {
+  background-position:
+    46% bottom,
+    60% bottom,
+    78% bottom,
+    91% bottom;
+  background-size:
+    clamp(4rem, 9vw, 6.6rem) 10px,
+    clamp(4.8rem, 10vw, 7.8rem) 7px,
+    clamp(3.4rem, 7vw, 5.4rem) 9px,
+    clamp(4.2rem, 9vw, 6.8rem) 11px;
+}
+
+@media (max-width: 639px) {
+  html[data-christmas] .home-catalog section::after {
+    background-position:
+      42% bottom,
+      58% bottom,
+      74% bottom,
+      50% bottom;
+    background-size:
+      clamp(3rem, 22vw, 4.4rem) 7px,
+      clamp(3.6rem, 28vw, 5rem) 9px,
+      clamp(2.8rem, 20vw, 3.8rem) 6px,
+      0 0;
+  }
+
+  html[data-christmas] .home-catalog section[aria-label="Quick links"]::after {
+    background-position:
+      18% bottom,
+      36% bottom,
+      64% bottom,
+      84% bottom;
+    background-size:
+      3.2rem 6px,
+      4rem 8px,
+      3.4rem 7px,
+      2.8rem 6px;
+  }
+
+  html[data-christmas] .home-catalog section.home-recent::after {
+    background-position:
+      54% bottom,
+      70% bottom,
+      50% bottom,
+      50% bottom;
+    background-size:
+      3.2rem 9px,
+      3.8rem 7px,
+      0 0,
+      0 0;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html[data-christmas] .home-catalog section.home-recent::after {
+    background-position:
+      62% bottom,
+      76% bottom,
+      90% bottom,
+      50% bottom;
+    background-size:
+      3.6rem 10px,
+      4.4rem 7px,
+      3.4rem 8px,
+      0 0;
+  }
+}
+
+html[data-christmas] [data-site-chrome="footer"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: clamp(0.9rem, 2vw, 1.5rem);
+  background: url("./snowbank.svg") center bottom / 30rem 100% repeat-x;
+  pointer-events: none;
+}
+
+html[data-christmas]:not(.dark) .home-catalog section::before,
+html[data-christmas]:not(.dark) .home-catalog section::after,
+html[data-christmas]:not(.dark) [data-site-chrome="footer"]::before {
+  content: none;
+}

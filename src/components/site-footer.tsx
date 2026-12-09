@@ -27,7 +27,7 @@ const linkGroups = [
 export async function SiteFooter() {
   "use cache";
   return (
-    <footer className="mt-auto border-t border-border bg-surface">
+    <footer data-site-chrome="footer" className="mt-auto border-t border-border bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
           <div className="max-w-xs">
@@ -47,7 +47,10 @@ export async function SiteFooter() {
                   aria-hidden
                 />
               </span>
-              <span className="text-lg ml-2 font-semibold tracking-tight text-foreground">
+              <span
+                data-site-wordmark
+                className="text-lg ml-2 font-semibold tracking-tight text-foreground"
+              >
                 {SITE.name}
               </span>
             </Link>

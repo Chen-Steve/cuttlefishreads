@@ -34,7 +34,7 @@ export const metadata: Metadata = publicPageMetadata({
 
 export default function Home() {
   return (
-    <PageContainer className="pt-2 pb-6 sm:pt-3 sm:pb-8 lg:pb-10">
+    <PageContainer className="home-catalog pt-2 pb-6 sm:pt-3 sm:pb-8 lg:pb-10">
       <h1 className="sr-only">{SITE.name}</h1>
 
       <ContinueReadingSection className="mt-0" />

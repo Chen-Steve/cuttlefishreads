@@ -8,6 +8,7 @@ import { SITE } from "@/lib/constants";
 import { nationalPark } from "@/lib/fonts";
 import { GA_MEASUREMENT_ID, gtagInitScript } from "@/lib/google-analytics-id";
 import { siteUrl } from "@/lib/seo";
+import { christmasInitScript } from "@/lib/christmas";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
     >
       <head>
         <InlineScript html={themeInitScript} />
+        <InlineScript html={christmasInitScript} />
         <InlineScript html={gtagInitScript(GA_MEASUREMENT_ID)} />
       </head>
       {/* After idle, so gtag.js is not preloaded ahead of the first paint. The inline stub above queues the page view. */}
