@@ -13,6 +13,7 @@ import {
   MobileNovelTitle,
   NovelDescription,
   NovelTags,
+  RecordNovelView,
   StartReadingButton,
 } from "@/components/novel";
 import { COVER_SIZES_DETAIL } from "@/components/novel/novel-cover";
@@ -158,6 +159,7 @@ export default async function NovelDetailPage({
 
   return (
     <PageContainer as="article" width="prose" className="pt-4 sm:pt-6 lg:pt-6">
+      <RecordNovelView slug={novel.slug} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
         {/* Left column: title (mobile) + cover + buttons (desktop) */}
         <div className="flex flex-col gap-1 sm:w-40 sm:shrink-0 sm:gap-2">

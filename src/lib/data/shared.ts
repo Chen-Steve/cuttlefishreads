@@ -230,7 +230,7 @@ export function userBookmarksCacheTag(userId: string): string {
   return `bookmarks:${userId}`;
 }
 
-// Publishes, edits, and the daily view-count cron bust these tags. The
+// Publishes, edits, and in-house view recording bust these tags. The
 // interval is only a backstop, so it stays long enough that a busy novel is
 // not re-read from Postgres every few minutes.
 export const CATALOG_REVALIDATE_SECONDS = 60 * 60;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CommentSection } from "@/components/comments";
 import { PageContainer } from "@/components/page-container";
+import { RecordNovelView } from "@/components/novel/record-novel-view";
 import { ChapterContent } from "@/components/reader/chapter-content";
 import {
   ChapterReaderHeader,
@@ -89,13 +90,16 @@ export default async function ChapterReaderPage({
     <PageContainer as="article" width="narrow" className="pt-4 sm:pt-6 lg:pt-6">
       <span data-hide-main-footer hidden />
       {!current.locked ? (
-        <ReadingProgressTracker
-          slug={slug}
-          chapterNumber={chapterNumber}
-          title={novel.title}
-          coverUrl={novel.coverUrl}
-          chapterCount={novel.chapterCount}
-        />
+        <>
+          <RecordNovelView slug={slug} chapterNumber={chapterNumber} />
+          <ReadingProgressTracker
+            slug={slug}
+            chapterNumber={chapterNumber}
+            title={novel.title}
+            coverUrl={novel.coverUrl}
+            chapterCount={novel.chapterCount}
+          />
+        </>
       ) : null}
       <ImmersiveChapterShell
         header={

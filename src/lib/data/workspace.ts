@@ -3,6 +3,13 @@ import { ownsNovel } from "@/lib/access";
 import type { Tables } from "@/lib/database.types";
 import type { NovelComment } from "@/types";
 import { getServerSupabase } from "@/utils/supabase/auth";
+import { createAdminClient } from "@/utils/supabase/admin";
+import type {
+  DailyViewsPoint,
+  GoogleAnalyticsDashboard,
+  MonthlyViewsPoint,
+  ViewsMode,
+} from "@/lib/google-analytics";
 
 type NovelTable = Tables<"novels">;
 type ChapterTable = Tables<"chapters">;
@@ -160,6 +167,87 @@ export async function getWorkspaceDashboard(
     earnedBySlug,
     recentPurchasesTruncated: unlockRows.length >= RECENT_PURCHASES_LIMIT,
   };
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** In-house daily/monthly view charts for translators. */
+export async function getInhouseViewDashboard(
+  novels: Pick<NovelTable, "id" | "slug">[],
+  mode: Exclude<ViewsMode, "all">,
+): Promise<GoogleAnalyticsDashboard> {
+  const empty: GoogleAnalyticsDashboard = {
+    configured: true,
+    error: false,
+    dailyViews: [],
+    monthlyViews: [],
+  };
+  if (novels.length === 0) return empty;
+
+  const slugById = new Map(novels.map((novel) => [novel.id, novel.slug]));
+  const admin = createAdminClient();
+  const now = new Date();
+  const start =
+    mode === "daily"
+      ? `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-01`
+      : "2026-06-01";
+
+  const { data, error } = await admin
+    .from("novel_view_daily")
+    .select("novel_id, day, view_count")
+    .in(
+      "novel_id",
+      novels.map((novel) => novel.id),
+    )
+    .gte("day", start);
+
+  if (error) {
+    console.error("[inhouse-views]", error);
+    return { ...empty, error: true };
+  }
+
+  if (mode === "daily") {
+    const buckets = new Map<string, Record<string, number>>();
+    for (const row of data ?? []) {
+      const slug = slugById.get(row.novel_id);
+      if (!slug) continue;
+      const bucket = buckets.get(row.day) ?? {};
+      bucket[slug] = (bucket[slug] ?? 0) + Number(row.view_count ?? 0);
+      buckets.set(row.day, bucket);
+    }
+
+    const dailyViews: DailyViewsPoint[] = [];
+    for (let day = 1; day <= now.getUTCDate(); day++) {
+      const date = `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-${pad(day)}`;
+      dailyViews.push({ date, bySlug: buckets.get(date) ?? {} });
+    }
+    return { ...empty, dailyViews };
+  }
+
+  const buckets = new Map<string, Record<string, number>>();
+  for (const row of data ?? []) {
+    const slug = slugById.get(row.novel_id);
+    if (!slug) continue;
+    const month = row.day.slice(0, 7);
+    const bucket = buckets.get(month) ?? {};
+    bucket[slug] = (bucket[slug] ?? 0) + Number(row.view_count ?? 0);
+    buckets.set(month, bucket);
+  }
+
+  const monthlyViews: MonthlyViewsPoint[] = [];
+  const cursor = new Date("2026-06-01T00:00:00Z");
+  while (
+    cursor.getUTCFullYear() < now.getUTCFullYear() ||
+    (cursor.getUTCFullYear() === now.getUTCFullYear() &&
+      cursor.getUTCMonth() <= now.getUTCMonth())
+  ) {
+    const month = `${cursor.getUTCFullYear()}-${pad(cursor.getUTCMonth() + 1)}`;
+    monthlyViews.push({ month, bySlug: buckets.get(month) ?? {} });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+  return { ...empty, monthlyViews };
 }
 
 export type WorkspaceNovelListItem = Pick<

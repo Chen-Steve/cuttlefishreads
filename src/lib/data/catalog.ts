@@ -37,8 +37,8 @@ const fetchNovelRows = unstable_cache(
     if (error) {
       throw new Error("fetchNovelRows failed", { cause: error });
     }
-    // view_count is mirrored from GA4 by the daily cron. Public pages must
-    // not call the Analytics API themselves.
+    // view_count is the in-house reader/translator counter. Public pages
+    // must not call the Analytics API.
     return (data ?? []) as DbNovel[];
   },
   ["novels-catalog-rows-v3"],

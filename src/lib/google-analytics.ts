@@ -6,8 +6,6 @@ import {
   protos,
 } from "@google-analytics/data";
 
-import { createAdminClient } from "@/utils/supabase/admin";
-
 type FilterExpression =
   protos.google.analytics.data.v1beta.IFilterExpression;
 
@@ -236,7 +234,7 @@ async function fetchDashboardReport(
 
 /**
  * Daily or monthly chart data for the admin dashboard.
- * Pass mode "daily" or "monthly" only. All-time totals are novels.view_count.
+ * Pass mode "daily" or "monthly" only. All-time public totals are novels.view_count.
  */
 export async function getGoogleAnalyticsDashboard(
   slugs: string[],
@@ -265,84 +263,4 @@ export async function getGoogleAnalyticsDashboard(
   }
 }
 
-/**
- * All-time novel detail + chapter page views, keyed by slug, in ONE GA
- * request (GA4 caps concurrent Data API requests, so never fan out per slug).
- */
-async function fetchAllTimeViewsBySlug(
-  slugs: string[],
-): Promise<Record<string, number>> {
-  const config = getConfiguration();
-  if (!config || slugs.length === 0) return {};
 
-  const client = createAnalyticsClient(config);
-
-  try {
-    const [report] = await client.runReport({
-      property: `properties/${config.propertyId}`,
-      dimensionFilter: novelPathFilter(slugs),
-      metrics: [{ name: "screenPageViews" }],
-      dimensions: [{ name: "pagePath" }],
-      dateRanges: [{ startDate: LAUNCH_DATE, endDate: "today" }],
-      limit: 100_000,
-    });
-
-    const slugsByLength = [...slugs].sort((a, b) => b.length - a.length);
-    const totals: Record<string, number> = {};
-    for (const slug of slugs) totals[slug] = 0;
-    for (const row of report.rows ?? []) {
-      const slug = slugForPath(
-        row.dimensionValues?.[0]?.value ?? "",
-        slugsByLength,
-      );
-      if (!slug) continue;
-      totals[slug] = (totals[slug] ?? 0) + metricValue(row, 0);
-    }
-    return totals;
-  } finally {
-    await client.close();
-  }
-}
-
-async function persistCatalogViewCounts(
-  totals: Record<string, number>,
-): Promise<void> {
-  const slugs = Object.keys(totals);
-  if (slugs.length === 0) return;
-
-  const admin = createAdminClient();
-  const { error } = await admin.rpc("set_novel_view_counts", {
-    p_counts: totals,
-  });
-  if (error) {
-    throw new Error("Unable to store view counts", { cause: error });
-  }
-}
-
-/**
- * Write fresh GA4 totals onto novels.view_count.
- * Called from the daily cron. Public pages and the workspace totals read the
- * column and do not call GA.
- * Also selects a novel row when Analytics is not configured, so a quiet week
- * still counts as database activity and the free project is less likely to pause.
- */
-export async function refreshCatalogViewCounts(): Promise<{ updated: boolean }> {
-  const admin = createAdminClient();
-
-  if (!getConfiguration()) {
-    const { error } = await admin.from("novels").select("id").limit(1);
-    if (error) throw new Error(error.message);
-    return { updated: false };
-  }
-
-  const { data, error } = await admin
-    .from("novels")
-    .select("slug")
-    .eq("publication_type", "translation");
-  if (error) throw new Error(error.message);
-
-  const slugs = (data ?? []).map((row) => row.slug as string);
-  const totals = await fetchAllTimeViewsBySlug(slugs);
-  await persistCatalogViewCounts(totals);
-  return { updated: true };
-}

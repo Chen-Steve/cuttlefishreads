@@ -11,4 +11,5 @@ export { NovelTags } from "./novel-tags";
 export { ChapterAccessPatch, ChapterList } from "./chapter-list";
 export { BookmarkButton } from "./bookmark-button";
 export { BulkBuyChapters } from "./bulk-buy-chapters";
+export { RecordNovelView } from "./record-novel-view";
 export { StartReadingButton } from "./start-reading-button";

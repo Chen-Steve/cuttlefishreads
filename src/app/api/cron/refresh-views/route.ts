@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { revalidateNovelsDataCache } from "@/lib/data";
-import { refreshCatalogViewCounts } from "@/lib/google-analytics";
+import { createAdminClient } from "@/utils/supabase/admin";
 
 /**
- * Daily Vercel Cron. Refreshes novels.view_count from GA4 when configured,
- * and touches the database either way so a quiet Supabase free project
- * is less likely to pause.
+ * Daily Vercel Cron. Touches the database so a quiet Supabase free project
+ * is less likely to pause. Public view counts are incremented in-house and
+ * are no longer overwritten from Google Analytics.
  *
  * Set CRON_SECRET on Vercel. Cron sends `Authorization: Bearer $CRON_SECRET`.
  */
@@ -22,9 +21,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await refreshCatalogViewCounts();
-    if (result.updated) revalidateNovelsDataCache(true);
-    return NextResponse.json({ ok: true, ...result });
+    const admin = createAdminClient();
+    const { error } = await admin.from("novels").select("id").limit(1);
+    if (error) throw new Error(error.message);
+    return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("refresh-views:", error);
     return NextResponse.json({ ok: false }, { status: 500 });

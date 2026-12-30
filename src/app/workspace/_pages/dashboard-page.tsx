@@ -7,6 +7,7 @@ import { LoadingStatus, Skeleton } from "@/components/skeleton";
 import { TabPanelShell } from "@/components/tab-panel-shell";
 import { getAdminAccess } from "@/lib/access";
 import {
+  getInhouseViewDashboard,
   getWorkspaceDashboard,
   RECENT_PURCHASES_LIMIT,
 } from "@/lib/data/workspace";
@@ -51,15 +52,16 @@ export async function WorkspaceDashboardPage({
   } = dashboard;
 
   // Totals come from novels.view_count (same column as public pages).
-  // Daily and monthly charts still ask Google Analytics, but they stream in
-  // after the tables so a slow Analytics call does not hold the page.
+  // Translators see the in-house counter. Master admin can still open
+  // Google Analytics charts for private traffic review.
   const storedAnalytics: GoogleAnalyticsDashboard = {
-    configured: isGoogleAnalyticsConfigured(),
+    configured: true,
     error: false,
     dailyViews: [],
     monthlyViews: [],
   };
   const viewsLabel = "All-time views";
+  const showGoogleAnalytics = access.isMasterAdmin;
 
   return (
     <PageContainer as="div">
@@ -82,12 +84,13 @@ export async function WorkspaceDashboardPage({
       </TabPanelShell>
 
       {mode === "all" ? (
-        <GoogleAnalyticsSection
+        <ViewsSection
           analytics={storedAnalytics}
           allTimeViewsBySlug={allTimeViewsBySlug}
           novels={rows}
           mode={mode}
           base={base}
+          source="inhouse"
         />
       ) : (
         <Suspense fallback={<DashboardViewChartFallback />}>
@@ -97,6 +100,7 @@ export async function WorkspaceDashboardPage({
             mode={mode}
             base={base}
             allTimeViewsBySlug={allTimeViewsBySlug}
+            useGoogleAnalytics={showGoogleAnalytics}
           />
         </Suspense>
       )}
@@ -259,30 +263,34 @@ async function DashboardViewChart({
   mode,
   base,
   allTimeViewsBySlug,
+  useGoogleAnalytics,
 }: {
   slugs: string[];
   novels: { id: string; slug: string; title: string }[];
   mode: Exclude<ViewsMode, "all">;
   base: string;
   allTimeViewsBySlug: Record<string, number>;
+  useGoogleAnalytics: boolean;
 }) {
-  const analytics =
-    slugs.length === 0
+  const analytics = useGoogleAnalytics
+    ? slugs.length === 0
       ? {
           configured: isGoogleAnalyticsConfigured(),
           error: false,
           dailyViews: [],
           monthlyViews: [],
         }
-      : await getGoogleAnalyticsDashboard(slugs, mode);
+      : await getGoogleAnalyticsDashboard(slugs, mode)
+    : await getInhouseViewDashboard(novels, mode);
 
   return (
-    <GoogleAnalyticsSection
+    <ViewsSection
       analytics={analytics}
       allTimeViewsBySlug={allTimeViewsBySlug}
       novels={novels}
       mode={mode}
       base={base}
+      source={useGoogleAnalytics ? "ga" : "inhouse"}
     />
   );
 }
@@ -295,20 +303,22 @@ function DashboardViewChartFallback() {
   );
 }
 
-function GoogleAnalyticsSection({
+function ViewsSection({
   analytics,
   allTimeViewsBySlug,
   novels,
   mode,
   base,
+  source,
 }: {
   analytics: GoogleAnalyticsDashboard;
   allTimeViewsBySlug: Record<string, number>;
   novels: { id: string; slug: string; title: string }[];
   mode: ViewsMode;
   base: string;
+  source: "ga" | "inhouse";
 }) {
-  if (!analytics.configured) {
+  if (source === "ga" && !analytics.configured) {
     return (
       <section className="mt-3 rounded-2xl border border-dashed border-border px-4 py-8 text-center">
         <h2 className="text-sm font-semibold text-foreground">
@@ -326,11 +336,14 @@ function GoogleAnalyticsSection({
     return (
       <section className="mt-3 rounded-2xl border border-red-500/30 bg-red-500/5 px-4 py-6">
         <h2 className="text-sm font-semibold text-red-600 dark:text-red-400">
-          Google Analytics is unavailable
+          {source === "ga"
+            ? "Google Analytics is unavailable"
+            : "View counts are unavailable"}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Check the GA4 property ID, service-account credentials, Data API
-          access, and the service account&apos;s Viewer permission.
+          {source === "ga"
+            ? "Check the GA4 property ID, service-account credentials, Data API access, and the service account's Viewer permission."
+            : "The in-house view counter could not be loaded. Try again in a moment."}
         </p>
       </section>
     );
