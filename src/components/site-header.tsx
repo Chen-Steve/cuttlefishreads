@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { BookOpen, LogIn, Library, Search, ShoppingBag } from "lucide-react";
 
 import { AccountDropdown } from "@/components/account-dropdown";
-import { ChristmasToggle } from "@/components/christmas-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useImmersiveHidesSiteHeader } from "@/hooks/use-immersive-hides-site-header";
 import { SITE } from "@/lib/constants";
@@ -175,10 +174,7 @@ export function SiteHeader({
   }
 
   return (
-    <header
-      data-site-chrome="header"
-      className="overflow-visible border-b border-border bg-background"
-    >
+    <header className="overflow-visible border-b border-border bg-background">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 overflow-visible px-4 sm:gap-6 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -186,22 +182,19 @@ export function SiteHeader({
           aria-label={`${SITE.name} home`}
           className="relative z-0 inline-flex shrink-0 items-center rounded-lg outline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <span className="site-header-logo relative block h-[2.754rem] w-[6.024375rem] shrink-0">
+          <span className="relative block h-12 w-[4.07rem] shrink-0">
             <Image
               src="/cuttle-logo.webp"
               alt=""
-              width={24}
-              height={24}
-              className="pointer-events-none absolute top-1/2 left-0 h-[2.754rem] w-auto -translate-y-1/2 object-contain sm:h-32"
+              width={347}
+              height={256}
+              className="pointer-events-none h-12 w-auto object-contain"
               priority
               aria-hidden
             />
           </span>
           <span className="ml-2 hidden items-center sm:flex">
-            <span
-              data-site-wordmark
-              className="text-lg font-semibold leading-none tracking-tight text-foreground md:text-xl"
-            >
+            <span className="text-lg font-semibold leading-none tracking-tight text-foreground md:text-xl">
               {SITE.name}
             </span>
           </span>
@@ -265,7 +258,6 @@ export function SiteHeader({
             );
           })}
 
-          <ChristmasToggle />
           <ThemeToggle />
 
           {isAuthenticated ? (
